@@ -19,7 +19,7 @@
 
 - Small code change: `pnpm eslint <changed-file>`, `pnpm typecheck`, and `pnpm test`; run `pnpm lint` if scope widened.
 - UI or route change: `pnpm lint`, `pnpm build`, then preview/manual check.
-- Feed/SEO/sitemap changes: manually verify `/rss.xml`, `/rss.json`, `/sitemap.xml`, and relevant canonical/meta output in preview.
+- Feed/SEO/sitemap changes: manually verify `/rss.xml`, `/atom.xml`, `/rss.json`, `/sitemap.xml`, and relevant canonical/meta output in preview.
 - Telegram parsing or proxy changes: verify home, one `/posts/[id]` page, RSS output, and a `/static/...` asset path.
 - Build config or adapter changes must finish with `pnpm build`.
 

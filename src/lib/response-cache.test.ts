@@ -38,7 +38,7 @@ describe('cloudflare response cache', () => {
     expect(render).toHaveBeenCalledTimes(1)
   })
 
-  it.each(['/?channel=alpha', '/?channel=beta', '/rss.xml?tag=one', '/rss.xml?tag=two', '/search/result?q=one', '/before/cursor'])('keeps URL variants separate: %s', async (path) => {
+  it.each(['/?channel=alpha', '/?channel=beta', '/rss.xml?tag=one', '/rss.xml?tag=two', '/atom.xml?tag=one', '/search/result?q=one', '/before/cursor'])('keeps URL variants separate: %s', async (path) => {
     await withResponseCache(request(), render, options)
     await withResponseCache(request(path), render, options)
     expect(render).toHaveBeenCalledTimes(2)

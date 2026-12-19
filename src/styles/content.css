@@ -8,6 +8,14 @@
 
 @layer components {
   .content {
+    --border-color: var(--color-line);
+    --heading-color: var(--color-heading);
+    --muted-color: var(--color-muted);
+    --text-color: var(--color-ink);
+    --surface-color: var(--color-surface);
+    --code-background-color: var(--color-code);
+    --code-color: var(--color-heading);
+    --blockquote-color: var(--color-heading);
     --content-accent: var(--color-accent);
     --content-accent-hover: var(--color-link-hover);
     --content-link-wash: rgba(33, 150, 243, 0.12);
@@ -127,7 +135,6 @@
     }
 
     li {
-      line-break: anywhere;
       margin: 0.24em 0;
       padding-left: 0.08em;
     }
@@ -166,7 +173,7 @@
 
     a:link,
     a:visited {
-      line-break: anywhere;
+      overflow-wrap: anywhere;
     }
 
     a:not(.image-preview-button):not(.tgme_widget_message_link_preview):link,
@@ -234,7 +241,7 @@
       color: var(--color-heading);
       font-size: 0.85em;
       font-weight: 600;
-      line-break: anywhere;
+      overflow-wrap: anywhere;
       padding: 0.17em 0.34em;
     }
 
@@ -262,6 +269,12 @@
       border-radius: 14px;
       border: 1.6px solid var(--content-border);
       box-shadow: none;
+    }
+
+    .table-wrapper {
+      overflow-x: auto;
+      max-inline-size: 100%;
+      margin-block: 1em;
     }
 
     table {
@@ -297,7 +310,7 @@
       border: 1px solid var(--color-line);
       margin: 0;
       padding: 8px 14px;
-      line-break: anywhere;
+      overflow-wrap: break-word;
     }
 
     table tr th :first-child,
@@ -362,7 +375,7 @@
       }
 
       &.image-list-odd {
-        :first-child {
+        > :first-child {
           flex-basis: 100%;
         }
       }
@@ -452,7 +465,12 @@
       }
     }
 
-    .tgme_widget_message_video,
+    > video:not(.sticker) {
+      display: block;
+      height: auto;
+      margin-bottom: 1rem;
+    }
+
     .tgme_widget_message_roundvideo {
       aspect-ratio: 1 / 1;
     }
@@ -509,6 +527,7 @@
       padding: 9px 16.2px;
       border-radius: 6px;
       box-shadow: rgb(127, 127, 127) 0 0 1px 0;
+      font-synthesis-style: none;
       transition:
         border-color 0.18s ease,
         box-shadow 0.18s ease;
@@ -676,15 +695,6 @@
       display: none;
     }
 
-    .tgme_widget_message_poll_options {
-      display: block;
-
-      .tgme_widget_message_poll_option_percent {
-        float: left;
-        margin-right: 8px;
-      }
-    }
-
     .tgme_widget_message_location_wrap {
       display: block;
 
@@ -701,6 +711,7 @@
     }
 
     .tg-emoji {
+      display: inline-block;
       width: 1.15em;
       height: 1.15em;
       vertical-align: -0.15em;
@@ -799,9 +810,14 @@
       z-index: 1000;
       display: none;
       box-sizing: border-box;
-      width: 100vw;
+      width: 100dvw;
       height: 100dvh;
+      max-width: none;
+      max-height: none;
+      margin: 0;
       padding: 20px;
+      color-scheme: dark;
+      color: oklch(0.985 0.006 88);
       background-color: oklch(0.16 0.012 238 / 0.84);
       backdrop-filter: blur(20px);
       -webkit-backdrop-filter: blur(20px);
@@ -809,15 +825,33 @@
       border: none;
       box-shadow: none;
       overflow: hidden;
+      opacity: 0;
+      transition-property: opacity, display, overlay;
+      transition-duration: 200ms;
+      transition-timing-function: ease-out;
+      transition-behavior: allow-discrete;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .modal {
+        transition-duration: 100ms;
+      }
     }
 
     .modal::backdrop {
+      overflow: hidden;
+      overscroll-behavior: contain;
       background: transparent;
     }
 
     .modal:popover-open {
       display: grid;
       place-items: center;
+      opacity: 1;
+
+      @starting-style {
+        opacity: 0;
+      }
     }
 
     .modal__backdrop {
@@ -838,9 +872,9 @@
       align-items: center;
       justify-content: center;
       box-sizing: border-box;
-      width: calc(100vw - 40px);
+      width: calc(100dvw - 40px);
       height: calc(100dvh - 40px);
-      max-width: calc(100vw - 40px);
+      max-width: calc(100dvw - 40px);
       max-height: calc(100dvh - 40px);
       margin: 0;
       overflow: visible;
@@ -849,12 +883,27 @@
       background: transparent;
       box-shadow: none;
       pointer-events: none;
+
+      @media (prefers-reduced-motion: no-preference) {
+        transform: scale(0.96);
+        transition: transform 200ms ease-out;
+      }
+    }
+
+    .modal:popover-open .modal__surface {
+      @media (prefers-reduced-motion: no-preference) {
+        transform: scale(1);
+
+        @starting-style {
+          transform: scale(0.96);
+        }
+      }
     }
 
     .modal__close {
       position: absolute;
-      top: max(16px, env(safe-area-inset-top));
-      right: max(16px, env(safe-area-inset-right));
+      top: max(16px, env(safe-area-inset-top, 0px));
+      right: max(16px, env(safe-area-inset-right, 0px));
       z-index: 20;
       display: inline-flex;
       align-items: center;
@@ -869,10 +918,53 @@
       line-height: 1;
       cursor: pointer;
       box-shadow: var(--shadow-soft);
+      transition: background-color 150ms ease;
     }
 
     .modal__close:hover {
       background: oklch(0.13 0.012 238 / 0.9);
+    }
+
+    .modal__close:active {
+      @media (prefers-reduced-motion: no-preference) {
+        scale: 0.94;
+      }
+    }
+
+    .modal__close:focus-visible {
+      outline: 2px solid oklch(0.985 0.006 88);
+      outline-offset: 2px;
+    }
+
+    .modal__nav {
+      background: oklch(0.16 0.012 238 / 0.76);
+      color: oklch(0.985 0.006 88);
+    }
+
+    .modal__nav:hover {
+      background: oklch(0.13 0.012 238 / 0.9);
+    }
+
+    .modal__counter {
+      background: oklch(0.16 0.012 238 / 0.76);
+      color: oklch(0.985 0.006 88);
+    }
+
+    .modal:has(.modal__counter) .modal__surface {
+      padding-bottom: 52px;
+    }
+
+    .modal:has(.modal__counter) .modal-img {
+      max-height: calc(100dvh - 136px) !important;
+    }
+
+    @media (forced-colors: active) {
+      .modal__close,
+      .modal__nav,
+      .modal__counter,
+      .modal-img {
+        border: 1px solid CanvasText;
+      }
     }
 
     .modal-img {

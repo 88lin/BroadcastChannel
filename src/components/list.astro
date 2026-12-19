@@ -3,6 +3,7 @@ import Header from '../components/header.astro'
 import Item from '../components/item.astro'
 import ChannelNav from './ChannelNav.astro'
 import { getSelectedChannel, withChannel } from '../lib/channels'
+import { hasLeadContentImage } from '../lib/sanitize'
 import Layout from '../layouts/base.astro'
 
 const { SITE_URL } = Astro.locals
@@ -12,6 +13,9 @@ const selectedChannel = getSelectedChannel(Astro)
 
 const beforeCursor = channel.timeline?.beforeCursor
 const afterCursor = channel.timeline?.afterCursor
+const leadImagePostId = isItem
+  ? posts[0]?.id
+  : posts.find((post: { content?: string }) => post.content && hasLeadContentImage(post.content))?.id
 const itemsClass = 'mt-6 mb-0 grid list-none gap-6 pl-0 [&>li]:min-w-0'
 const paginationClass = 'my-5 flex items-center'
 const paginationInfoClass = 'flex-1 text-center align-middle text-[12px] font-medium text-muted'
@@ -37,7 +41,7 @@ const paginationPlaceholderClass = 'inline-block w-[34px]'
     {
       posts.map((post) => (
         <li>
-          <Item post={post} isItem={isItem} />
+          <Item post={post} isItem={isItem} promoteLeadImage={post.id === leadImagePostId} />
         </li>
       ))
     }

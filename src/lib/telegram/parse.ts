@@ -44,7 +44,7 @@ function renderPostContent(
     getReply($, message, { channel, isMultiChannel, channels: allChannels }),
     getImages($, message, { staticProxy, id, index, title }),
     getVideo($, message, { staticProxy, index }),
-    getAudio($, message, { staticProxy }),
+    getAudio($, message, { staticProxy, index }),
     content.html(),
     getImageStickers($, message, { staticProxy, index }),
     getTgsStickers($, message, { staticProxy, index }),

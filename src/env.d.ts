@@ -8,6 +8,7 @@ declare namespace App {
   interface Locals {
     SITE_URL: string
     RSS_URL: string
+    ATOM_URL: string
     RSS_PREFIX: string
   }
 }
@@ -18,10 +19,22 @@ declare module 'sanitize-html' {
     attribs: Record<string, string>
   }
 
+  export interface SanitizeHtmlTag {
+    tagName: string
+    attribs: Record<string, string>
+  }
+
+  export type SanitizeHtmlTransformer = (
+    tagName: string,
+    attribs: Record<string, string>,
+  ) => SanitizeHtmlTag
+
   export interface SanitizeHtmlOptions {
     allowedTags?: string[]
     allowedAttributes?: Record<string, string[]>
+    allowedStyles?: Record<string, Record<string, RegExp[]>>
     exclusiveFilter?: (frame: SanitizeHtmlFrame) => boolean
+    transformTags?: Record<string, string | SanitizeHtmlTransformer>
   }
 
   interface SanitizeHtml {
