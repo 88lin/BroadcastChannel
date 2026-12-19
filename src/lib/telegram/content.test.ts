@@ -45,4 +45,22 @@ describe('telegram HTML content', () => {
     expect(content.find('img.tg-emoji').attr('src'))
       .toBe('/static/https://telegram.dog/i/emoji/123.webp')
   })
+
+  it('adds accessible table wrappers, code landmarks, and drops redundant link titles', async () => {
+    const $ = load(`
+      <div class="message">
+        <a href="https://example.com" onclick="bad()">Example</a>
+        <table><thead><tr><th>Col</th></tr></thead><tbody><tr><td>Val</td></tr></tbody></table>
+        <pre><code class="language-yaml">k: 1</code></pre>
+      </div>
+    `)
+    await modifyHTMLContent($, $('.message'))
+    expect($('a').attr('onclick')).toBeUndefined()
+    expect($('a').attr('title')).toBeUndefined()
+    expect($('.table-wrapper').attr('role')).toBe('region')
+    expect($('thead th').attr('scope')).toBe('col')
+    expect($('pre').attr('tabindex')).toBe('0')
+    expect($('pre').attr('role')).toBe('region')
+    expect($('pre').attr('aria-label')).toBe('yaml code')
+  })
 })

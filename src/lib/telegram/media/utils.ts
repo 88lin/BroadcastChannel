@@ -11,8 +11,12 @@ const STYLE_DIMENSION_REGEX = {
 const STYLE_PADDING_TOP_REGEX = /padding-top:\s*(\d+(?:\.\d+)?)%/i
 const PROXYABLE_URL_REGEX = /^(?:https?:)?\/\//i
 
-export function getImageLoading(index: number): 'eager' | 'lazy' {
-  return index < 4 ? 'eager' : 'lazy'
+export function getImageLoading(index: number): 'lazy' | undefined {
+  return index > 1 ? 'lazy' : undefined
+}
+
+export function getImageLoadingAttribute(index: number): string {
+  return getImageLoading(index) ? ' loading="lazy"' : ''
 }
 
 export function getMaybeProxiedUrl(staticProxy: string, url: string): string {

@@ -23,6 +23,19 @@ export function shouldApplyDefaultCache(response: Response): boolean {
 }
 
 export const onRequest = defineMiddleware(async (context, next) => {
+  const isDataPath = /\.(?:json|xml)$/.test(context.url.pathname)
+
+  if (isDataPath && context.request?.method === 'OPTIONS') {
+    return new Response(null, {
+      status: 204,
+      headers: {
+        'Access-Control-Allow-Origin': '*',
+        'Access-Control-Allow-Methods': 'GET, HEAD, OPTIONS',
+        'Access-Control-Allow-Headers': '*',
+      },
+    })
+  }
+
   let selectedChannel = ''
   try {
     selectedChannel = getSelectedChannel(context)
@@ -37,6 +50,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
   }
   context.locals.SITE_URL = `${import.meta.env.SITE ?? ''}${import.meta.env.BASE_URL}`
   context.locals.RSS_URL = withChannel(`${context.locals.SITE_URL}rss.xml`, selectedChannel)
+  context.locals.ATOM_URL = withChannel(`${context.locals.SITE_URL}atom.xml`, selectedChannel)
   context.locals.RSS_PREFIX = selectedChannel ? `@${selectedChannel} | ` : ''
 
   const querySearch = context.url.searchParams.get('q') || ''
@@ -47,23 +61,54 @@ export const onRequest = defineMiddleware(async (context, next) => {
   if (context.url.pathname.startsWith('/search') && searchQuery.startsWith('#')) {
     const tag = searchQuery.replace('#', '')
     context.locals.RSS_URL = withChannel(`${context.locals.SITE_URL}rss.xml?tag=${encodeURIComponent(tag)}`, selectedChannel)
+    context.locals.ATOM_URL = withChannel(`${context.locals.SITE_URL}atom.xml?tag=${encodeURIComponent(tag)}`, selectedChannel)
     context.locals.RSS_PREFIX = `${tag} | ${context.locals.RSS_PREFIX}`
   }
 
-  const response = legacyTagSearch
+  const originalResponse = legacyTagSearch
     ? await context.rewrite(withChannel(`/search/result?q=${encodeURIComponent(legacyTagSearch)}`, selectedChannel))
     : await next()
 
-  if (!response.bodyUsed) {
-    response.headers.set('X-Content-Type-Options', 'nosniff')
-    if (isHtmlResponse(response)) {
-      response.headers.set('Speculation-Rules', '"/rules/prefetch.json"')
-    }
+  if (originalResponse.bodyUsed) {
+    return originalResponse
+  }
 
-    if (shouldApplyDefaultCache(response)) {
-      const isPrivate = context.request.headers.has('Cookie') || context.request.headers.has('Authorization') || response.headers.has('Set-Cookie')
-      response.headers.set('Cache-Control', isPrivate ? 'private, no-store' : 'public, max-age=60, s-maxage=1800, stale-while-revalidate=86400')
+  // Response.redirect() and fetched responses have immutable headers; copy before adding ours.
+  const response = new Response(originalResponse.body, {
+    status: originalResponse.status,
+    statusText: originalResponse.statusText,
+    headers: originalResponse.headers,
+  })
+
+  response.headers.set('X-Content-Type-Options', 'nosniff')
+
+  if (isDataPath) {
+    response.headers.set('Access-Control-Allow-Origin', '*')
+    response.headers.set('Cross-Origin-Resource-Policy', 'cross-origin')
+  }
+
+  if (isHtmlResponse(response)) {
+    const basePath = (import.meta.env.BASE_URL || '/').replace(/\/$/, '')
+    response.headers.set('Speculation-Rules', `"${basePath}/rules/prefetch.json"`)
+    response.headers.set('Referrer-Policy', 'strict-origin-when-cross-origin')
+    response.headers.set('Permissions-Policy', 'camera=(), geolocation=(), microphone=()')
+    response.headers.set('Cross-Origin-Opener-Policy', 'same-origin-allow-popups')
+    response.headers.set('Cross-Origin-Resource-Policy', 'same-origin')
+    response.headers.set('X-Frame-Options', 'DENY')
+    if (!response.headers.has('Content-Security-Policy')) {
+      response.headers.set('Content-Security-Policy', 'frame-ancestors \'none\'; object-src \'none\'; base-uri \'none\'')
     }
   }
+
+  if (shouldApplyDefaultCache(response)) {
+    const isPrivate = context.request?.headers.has('Cookie')
+      || context.request?.headers.has('Authorization')
+      || response.headers.has('Set-Cookie')
+    response.headers.set('Cache-Control', isPrivate ? 'private, no-store' : 'public, max-age=60, s-maxage=1800, stale-while-revalidate=86400')
+    if (!response.headers.has('Referrer-Policy')) {
+      response.headers.set('Referrer-Policy', 'strict-origin-when-cross-origin')
+    }
+  }
+
   return response
 })

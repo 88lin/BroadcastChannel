@@ -9,7 +9,7 @@
 - **将 Telegram Channel 转为微博客**
 - **SEO 友好** `/sitemap.xml`
 - **服务端渲染，少量浏览器脚本支持已读状态、返回顶部和可选评论**
-- **提供 RSS 和 RSS JSON** `/rss.xml` `/rss.json`
+- **提供 RSS、Atom 和 JSON Feed** `/rss.xml` `/atom.xml` `/rss.json`
 
 时间线按发布时间合并多个频道，每页最多 24 条。分页链接最多保留最近 8 页的回退状态，并将游标限制在 2048 个字符内；频道较多时会进一步缩短回退窗口，窗口末端可返回首页。RSS 和站点地图使用独立的查询与游标。
 
@@ -21,7 +21,7 @@
 
 - 单频道首页：`/?channel=channel2`
 - 单频道搜索：`/search/result?channel=channel2&q=关键词`
-- 单频道订阅：`/rss.xml?channel=channel2` 或 `/rss.json?channel=channel2`
+- 单频道订阅：`/rss.xml?channel=channel2`、`/atom.xml?channel=channel2` 或 `/rss.json?channel=channel2`
 - 标签与频道组合订阅：`/rss.xml?channel=channel2&tag=标签`
 
 只能选择 `CHANNEL` 中已配置的频道，不支持通过 URL 抓取任意频道。选择频道不会改变文章 ID：主频道继续使用 `/posts/123`，其他频道使用 `/posts/channel2-123`。旧混合时间线、订阅和站点地图继续可用。配置 `GOOGLE_SEARCH_SITE` 时，“全部频道”仍使用 Google 搜索，选择频道后使用站内搜索以确保频道范围准确。
