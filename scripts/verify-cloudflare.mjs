@@ -89,7 +89,7 @@ const mf = new Miniflare({
 try {
   const origin = process.env.CF_TEST_SITE || 'https://clash.88lin.eu.org'
   const fetchPage = path => mf.dispatchFetch(new URL(path, origin).href, { redirect: 'manual' })
-  const paths = ['/', '/?channel=beta', '/posts/12', '/posts/beta-12?channel=beta', '/tags?channel=beta', '/links?channel=beta', '/rss.xml', '/rss.json', '/sitemap.xml', '/search/result?q=%23fixture&channel=beta']
+  const paths = ['/', '/?channel=beta', '/posts/12', '/posts/beta-12?channel=beta', '/tags?channel=beta', '/links?channel=beta', '/rss.xml', '/rss.json', '/atom.xml', '/sitemap.xml', '/search/result?q=%23fixture&channel=beta']
   const paginationPaths = []
   for (const path of paths) {
     const first = await fetchPage(path)
@@ -103,7 +103,13 @@ try {
       assert.match(text, /language-python/)
       assert.match(text, /proxies:\n {2}- name: example/)
       assert.ok(text.includes(`rel="canonical" href="${origin}/"`), 'Unexpected canonical URL')
+      assert.ok(text.includes('type="application/atom+xml"'), 'Missing Atom alternate link')
+      assert.equal(first.headers.get('X-Frame-Options'), 'DENY')
       assert.doesNotMatch(text, /class="token /, 'SSR sends escaped code; the browser worker adds tokens')
+    }
+    if (path === '/atom.xml') {
+      assert.match(text, /<feed xmlns="http:\/\/www\.w3\.org\/2005\/Atom">/)
+      assert.equal(first.headers.get('Access-Control-Allow-Origin'), '*')
     }
     if (path === '/?channel=beta') {
       assert.match(text, /channel=beta/)

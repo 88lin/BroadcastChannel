@@ -14,7 +14,9 @@ describe('sticker renderers', () => {
     const { $, message } = messageWith('<i class="tgme_widget_message_sticker" data-webp="https://cdn-telegram.org/sticker.webp"></i>')
 
     expect(getImageStickers($, message, { staticProxy: '/static/' }))
-      .toBe('<img class="sticker w-64" src="/static/https://cdn-telegram.org/sticker.webp" alt="Sticker" width="256" height="256" loading="eager" />')
+      .toBe('<img class="sticker w-64" src="/static/https://cdn-telegram.org/sticker.webp" alt="Sticker" width="256" height="256" />')
+    expect(getImageStickers($, message, { staticProxy: '/static/', index: 2 }))
+      .toBe('<img class="sticker w-64" src="/static/https://cdn-telegram.org/sticker.webp" alt="Sticker" width="256" height="256" loading="lazy" />')
   })
 
   it('falls back when an image sticker has no URL', () => {
@@ -44,6 +46,8 @@ describe('sticker renderers', () => {
 
     expect(rendered('video').hasClass('sticker')).toBe(true)
     expect(rendered('video').attr('src')).toBe('/static/https://cdn-telegram.org/sticker.webm')
+    expect(rendered('video').attr('controls')).toBeDefined()
+    expect(rendered('video').attr('preload')).toBe('metadata')
     expect(rendered('video img').hasClass('sticker')).toBe(true)
     expect(rendered('video img').attr('src')).toBe('/static/https://cdn-telegram.org/sticker.webp')
   })
@@ -91,6 +95,8 @@ describe('sticker renderers', () => {
     expect(images).toHaveLength(2)
     expect(images.filter('.sticker')).toHaveLength(2)
     expect(images.first().hasClass('fallback')).toBe(true)
+    expect(images.first().attr('width')).toBe('256')
+    expect(images.first().attr('height')).toBe('256')
     expect(rendered('video').hasClass('sticker')).toBe(true)
   })
 

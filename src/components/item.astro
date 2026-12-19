@@ -8,7 +8,7 @@ const locale = getStringEnv(import.meta.env, Astro, 'LOCALE')
 const timezone = getStringEnv(import.meta.env, Astro, 'TIMEZONE')
 
 const { SITE_URL } = Astro.locals
-const { post, isItem } = Astro.props
+const { post, isItem, promoteLeadImage = false } = Astro.props
 
 const channels = parseCsvList(getStringEnv(import.meta.env, Astro, 'CHANNEL'))
 const isMultiChannel = channels.length > 1
@@ -26,7 +26,10 @@ if (isMultiChannel && post.id.includes('-')) {
 }
 
 const timeago = formatPostTime(post.datetime, timezone, locale)
-const contentHtml = sanitizeContentHtml(post.content, selectedChannel)
+const contentHtml = sanitizeContentHtml(post.content, selectedChannel, {
+  isDetail: Boolean(isItem),
+  promoteLeadImage: Boolean(promoteLeadImage),
+})
 const hasContent = contentHtml.length > 0
 const hasReactions = Boolean(reactionsEnabled && post.reactions?.length > 0)
 const hasTags = post.tags.length > 0

@@ -52,7 +52,20 @@ export async function modifyHTMLContent($: CheerioAPI, content: MessageSelection
       link.attr('href', normalizeUrlAttribute(href))
     }
 
-    link.attr('title', link.text()).removeAttr('onclick')
+    link.removeAttr('onclick')
+  }
+
+  for (const tableNode of content.find('table').toArray()) {
+    const table = $(tableNode)
+    for (const headerNode of table.find('thead th').toArray()) {
+      const th = $(headerNode)
+      if (!th.attr('scope')) {
+        th.attr('scope', 'col')
+      }
+    }
+    if (!table.parent().hasClass('table-wrapper')) {
+      table.wrap('<div class="table-wrapper" tabindex="0" role="region" aria-label="Data table"></div>')
+    }
   }
 
   for (const [blockquoteIndex, blockquoteNode] of content.find('blockquote[expandable]').toArray().entries()) {
@@ -87,7 +100,12 @@ export async function modifyHTMLContent($: CheerioAPI, content: MessageSelection
     // Language detection and token generation never run in the server request path.
     // Read breaks without replacing/reparsing every <br> in long Telegram code blocks.
     const code = $('<code></code>').attr('class', `language-${language}`).text(getCodeText(preNode))
-    pre.empty().append(code)
+    pre
+      .attr('tabindex', '0')
+      .attr('role', 'region')
+      .attr('aria-label', language !== 'auto' ? `${language} code` : 'Code block')
+      .empty()
+      .append(code)
   }
 
   return content

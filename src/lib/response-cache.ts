@@ -10,7 +10,7 @@ interface ResponseCacheOptions {
   base?: string
 }
 
-const publicRoutes = /^(?:\/|\/(?:tags|links|rss\.xml|rss\.json|sitemap\.xml|site\.webmanifest)\/?|\/(?:posts|before|after|search|sitemap)\/[^/]+\/?)$/
+const publicRoutes = /^(?:\/|\/(?:tags|links|rss\.xml|rss\.json|atom\.xml|sitemap\.xml|site\.webmanifest)\/?|\/(?:posts|before|after|search|sitemap)\/[^/]+\/?)$/
 const privateDirective = /(?:^|,)\s*(?:private|no-store|no-cache)(?:[\s=,]|$)/i
 
 function isPublicRequest(request: Request, base: string): boolean {
